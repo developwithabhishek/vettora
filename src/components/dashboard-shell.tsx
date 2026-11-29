@@ -6,6 +6,7 @@ import { requireRole } from "@/lib/auth";
 import { ROLE_LABELS, dashboardPath, type Role } from "@/lib/roles";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { DemoFooter } from "@/components/demo-footer";
 
 export function DashboardShell({ role }: { role: Role }) {
   return (
@@ -49,15 +50,46 @@ export function DashboardShell({ role }: { role: Role }) {
           <DashboardHeading role={role} />
         </Suspense>
 
-        <Card className="mt-8 max-w-2xl">
-          <CardHeader>
-            <CardTitle>Getting started</CardTitle>
-            <CardDescription>
-              Your {ROLE_LABELS[role]} dashboard is ready. Content will appear here.
-            </CardDescription>
-          </CardHeader>
-          <CardContent />
-        </Card>
+        {role === "candidate" ? (
+          <>
+            <p className="mt-3 text-muted-foreground">
+              Welcome back. Let&apos;s put some proof behind that offer. 🔍
+            </p>
+            <div className="mt-8 grid max-w-2xl gap-4 sm:grid-cols-2">
+              <Link
+                href="/candidate/offers/new"
+                className="vt-tilt block rounded-xl border border-primary/30 bg-gradient-to-br from-[#14B8A6]/25 via-[#14B8A6]/10 to-[#8B5CF6]/15 p-6"
+              >
+                <span aria-hidden className="text-3xl">📤</span>
+                <p className="mt-3 text-lg font-semibold">Upload an offer</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Add a PDF and we&apos;ll run the checks.
+                </p>
+              </Link>
+              <Link
+                href="/candidate/offers"
+                className="vt-tilt block rounded-xl border border-[#8B5CF6]/30 bg-gradient-to-br from-[#8B5CF6]/25 via-[#8B5CF6]/10 to-[#F59E0B]/15 p-6"
+              >
+                <span aria-hidden className="text-3xl">📂</span>
+                <p className="mt-3 text-lg font-semibold">My offers</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  See verification levels and indicators.
+                </p>
+              </Link>
+            </div>
+          </>
+        ) : (
+          <Card className="mt-8 max-w-2xl">
+            <CardHeader>
+              <CardTitle>Getting started</CardTitle>
+              <CardDescription>
+                Your {ROLE_LABELS[role]} dashboard is ready. Content will appear here.
+              </CardDescription>
+            </CardHeader>
+            <CardContent />
+          </Card>
+        )}
+        <DemoFooter />
       </main>
     </div>
   );

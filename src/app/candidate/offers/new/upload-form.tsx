@@ -19,6 +19,13 @@ function checkFile(file: File | undefined): string | null {
 export function UploadOfferForm() {
   const [state, action, pending] = useActionState(uploadOffer, undefined);
   const [clientError, setClientError] = useState<string | null>(null);
+  const [fileName, setFileName] = useState<string | null>(null);
+  // React resets the form (and the file input) after the action returns; mirror that here.
+  const [seenState, setSeenState] = useState(state);
+  if (state !== seenState) {
+    setSeenState(state);
+    setFileName(null);
+  }
   const error = clientError ?? state?.error;
 
   return (
@@ -36,17 +43,33 @@ export function UploadOfferForm() {
 
       <div className="grid gap-2">
         <Label htmlFor="file">Offer letter (PDF, max {MAX_PDF_LABEL})</Label>
-        <Input
-          id="file"
-          name="file"
-          type="file"
-          accept="application/pdf"
-          required
-          onChange={(e) => {
-            const file = e.currentTarget.files?.[0];
-            setClientError(file ? checkFile(file) : null);
-          }}
-        />
+        {/* The real file input is stretched invisibly over the card, so click and drag-and-drop both work natively. */}
+        <div className="vt-dropzone relative flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-white/20 bg-white/[0.03] px-4 py-8 text-center">
+          <span aria-hidden className="vt-bounce text-3xl">📎</span>
+          {fileName ? (
+            <p className="mt-3 max-w-full truncate text-sm font-medium text-[#2DD4BF]">
+              {fileName}
+            </p>
+          ) : (
+            <p className="mt-3 text-sm font-medium">Drop your PDF here or click to browse</p>
+          )}
+          <p className="mt-1 text-xs text-muted-foreground">
+            {fileName ? "Click or drop to choose a different file" : `PDF only, up to ${MAX_PDF_LABEL}`}
+          </p>
+          <input
+            id="file"
+            name="file"
+            type="file"
+            accept="application/pdf"
+            required
+            className="absolute inset-0 size-full cursor-pointer opacity-0"
+            onChange={(e) => {
+              const file = e.currentTarget.files?.[0];
+              setFileName(file?.name ?? null);
+              setClientError(file ? checkFile(file) : null);
+            }}
+          />
+        </div>
       </div>
 
       <div className="grid gap-2">

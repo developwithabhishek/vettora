@@ -4,7 +4,9 @@ import { Suspense } from "react";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { LevelBadge } from "@/components/level-badge";
+import { DemoFooter } from "@/components/demo-footer";
 
 export const metadata: Metadata = { title: "My offers · Vettora" };
 
@@ -20,6 +22,7 @@ export default function OffersPage() {
       <Suspense fallback={<div className="mt-6 h-40 animate-pulse rounded-lg bg-muted" />}>
         <OffersTable />
       </Suspense>
+      <DemoFooter />
     </main>
   );
 }
@@ -50,9 +53,15 @@ async function OffersTable() {
   }
   if (!data.length) {
     return (
-      <p className="mt-6 text-sm text-muted-foreground">
-        You haven&apos;t uploaded any offers yet.
-      </p>
+      <div className="mt-6 flex flex-col items-center rounded-xl border border-dashed border-white/15 bg-white/[0.03] px-6 py-14 text-center">
+        <span aria-hidden className="vt-float text-5xl">📄</span>
+        <p className="mt-4 text-muted-foreground">
+          No offers yet. Your inbox is suspiciously quiet. 👀
+        </p>
+        <Link href="/candidate/offers/new" className={cn(buttonVariants({ size: "lg" }), "vt-lift mt-6 px-5")}>
+          Upload your first offer
+        </Link>
+      </div>
     );
   }
 
@@ -70,7 +79,7 @@ async function OffersTable() {
         </thead>
         <tbody>
           {data.map((offer) => (
-            <tr key={offer.id} className="border-t">
+            <tr key={offer.id} className="vt-row-glow border-t">
               <td className="px-4 py-2">
                 <Link
                   href={`/candidate/offers/${offer.id}`}

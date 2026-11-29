@@ -9,6 +9,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { LADDER, LEVEL_LABELS } from "@/lib/offer-upload";
 import { cn } from "@/lib/utils";
 import { LevelBadge } from "@/components/level-badge";
+import { DemoFooter } from "@/components/demo-footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata: Metadata = { title: "Offer · Vettora" };
@@ -52,6 +53,7 @@ export default function OfferPage({ params }: PageProps<"/candidate/offers/[id]"
           <OfferDetails id={id} />
         ))}
       </Suspense>
+      <DemoFooter />
     </main>
   );
 }
@@ -84,6 +86,7 @@ async function OfferDetails({ id }: { id: string }) {
   const company = typeof offer.extracted?.company === "string" ? offer.extracted.company : "—";
   const level = offer.verification_level ?? "unverified";
   const rung = LADDER.indexOf(level as (typeof LADDER)[number]);
+  const flaggedChecks = (checks ?? []).filter((c) => c.result === "fail");
 
   return (
     <div className="mt-4 grid gap-6">
@@ -117,36 +120,72 @@ async function OfferDetails({ id }: { id: string }) {
           <CardTitle>Verification level</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4">
-          <ol className="grid gap-2 sm:grid-cols-4">
-            {LADDER.map((step, i) => {
-              const reached = rung >= i;
-              return (
-                <li
-                  key={step}
-                  className={cn(
-                    "flex items-center gap-2 rounded-lg border px-3 py-2 text-sm",
-                    reached
-                      ? "border-primary/40 bg-primary/10 font-medium text-primary"
-                      : "text-muted-foreground"
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "flex size-5 shrink-0 items-center justify-center rounded-full border text-xs",
-                      reached && "border-primary bg-primary text-primary-foreground"
-                    )}
+          <div className="relative px-2 pt-2">
+            {/* Track behind the circles; the teal part fills up to the current step. */}
+            <div
+              aria-hidden
+              className="absolute top-[1.625rem] right-[12.5%] left-[12.5%] h-1 rounded-full bg-white/10"
+            >
+              <div
+                className="vt-fill h-full rounded-full bg-gradient-to-r from-[#14B8A6] to-[#2DD4BF]"
+                style={{ width: `${(Math.max(rung, 0) / (LADDER.length - 1)) * 100}%` }}
+              />
+            </div>
+            <ol className="relative grid grid-cols-4">
+              {LADDER.map((step, i) => {
+                const reached = rung >= i;
+                const current = rung === i;
+                return (
+                  <li
+                    key={step}
+                    aria-current={current ? "step" : undefined}
+                    className="flex flex-col items-center gap-2 text-center"
                   >
-                    {reached ? <Check className="size-3" /> : i + 1}
-                  </span>
-                  {LEVEL_LABELS[step]}
-                </li>
-              );
-            })}
-          </ol>
+                    <span
+                      className={cn(
+                        "flex size-10 items-center justify-center rounded-full border-2 text-sm font-semibold",
+                        reached
+                          ? "border-[#2DD4BF] bg-gradient-to-br from-[#14B8A6] to-[#0F766E] text-white"
+                          : "border-white/15 bg-card text-muted-foreground",
+                        current && "vt-pulse-ring"
+                      )}
+                    >
+                      {reached ? <Check className="size-5" /> : i + 1}
+                    </span>
+                    <span
+                      className={cn(
+                        "text-xs sm:text-sm",
+                        reached ? "font-medium text-[#2DD4BF]" : "text-muted-foreground"
+                      )}
+                    >
+                      {LEVEL_LABELS[step]}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
           {level === "flagged" ? (
-            <p className="text-sm text-destructive">
-              One or more indicators need review, so this offer is flagged.
-            </p>
+            <div
+              role="status"
+              className="rounded-lg border border-[#F59E0B]/50 bg-[#F59E0B]/10 px-4 py-3 text-sm"
+            >
+              <p className="font-medium text-[#FBBF24]">
+                🚩 Flagged for review: these are indicators, not accusations
+              </p>
+              {flaggedChecks.length ? (
+                <ul className="mt-2 grid list-disc gap-1 pl-5 text-[#FDE68A]/90">
+                  {flaggedChecks.map((c) => (
+                    <li key={c.id}>
+                      <span className="font-medium">
+                        {CHECK_LABELS[c.check_type ?? ""] ?? c.check_type}
+                      </span>
+                      {describe(c) ? <>: {describe(c)}</> : null}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
           ) : null}
           <p className="text-sm text-muted-foreground">
             Consistent means no inconsistencies found, not authenticated.
@@ -176,7 +215,7 @@ async function OfferDetails({ id }: { id: string }) {
                     className={cn(
                       "rounded-full border px-2 py-0.5 text-xs font-medium",
                       c.result === "fail"
-                        ? "border-destructive/40 bg-destructive/10 text-destructive"
+                        ? "border-[#F59E0B]/50 bg-[#F59E0B]/15 text-[#FBBF24]"
                         : c.result === "pass"
                           ? "border-primary/40 bg-primary/10 text-primary"
                           : "bg-muted text-muted-foreground"

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { requireRole } from "@/lib/auth";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { DemoFooter } from "@/components/demo-footer";
 import { UploadOfferForm } from "./upload-form";
 
 export const metadata: Metadata = { title: "Upload offer · Vettora" };
@@ -21,6 +22,7 @@ export default function NewOfferPage() {
           </Suspense>
         </CardContent>
       </Card>
+      <DemoFooter />
     </main>
   );
 }

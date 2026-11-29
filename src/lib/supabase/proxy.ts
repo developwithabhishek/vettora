@@ -53,7 +53,8 @@ export async function updateSession(request: NextRequest) {
   };
 
   if (!userId) {
-    if (section || isHome) return redirectTo("/login");
+    // Signed-out visitors may see the landing page at "/".
+    if (section) return redirectTo("/login");
     return response;
   }
 

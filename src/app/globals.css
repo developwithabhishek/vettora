@@ -96,3 +96,153 @@
     @apply font-sans;
   }
 }
+
+/* ---------- Visual polish: motion & effects ---------- */
+:root {
+  --violet: #8b5cf6;
+  --amber: #f59e0b;
+}
+
+@theme inline {
+  --color-violet-accent: var(--violet);
+  --color-amber-accent: var(--amber);
+}
+
+@keyframes vt-drift-a {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(6vw, 4vh) scale(1.1); }
+}
+@keyframes vt-drift-b {
+  0%, 100% { transform: translate(0, 0) scale(1.05); }
+  50% { transform: translate(-5vw, -5vh) scale(0.95); }
+}
+@keyframes vt-fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes vt-wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-12deg); }
+  75% { transform: rotate(12deg); }
+}
+@keyframes vt-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes vt-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes vt-pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgb(20 184 166 / 55%); }
+  70% { box-shadow: 0 0 0 10px rgb(20 184 166 / 0%); }
+  100% { box-shadow: 0 0 0 0 rgb(20 184 166 / 0%); }
+}
+@keyframes vt-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@layer components {
+  .vt-blob {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(90px);
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  .vt-blob-teal {
+    background: #14b8a6;
+    animation: vt-drift-a 12s ease-in-out infinite;
+  }
+  .vt-blob-violet {
+    background: var(--violet);
+    animation: vt-drift-b 12s ease-in-out infinite;
+  }
+  .vt-fade-up {
+    opacity: 0;
+    animation: vt-fade-up 0.6s ease-out forwards;
+  }
+  .vt-lift {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .vt-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px -8px rgb(20 184 166 / 45%);
+  }
+  .vt-wiggle-parent:hover .vt-wiggle {
+    animation: vt-wiggle 0.5s ease-in-out;
+  }
+  .vt-wiggle {
+    display: inline-block;
+  }
+  .vt-float {
+    display: inline-block;
+    animation: vt-float 3s ease-in-out infinite;
+  }
+  .vt-bounce {
+    display: inline-block;
+    animation: vt-bounce 1.2s ease-in-out infinite;
+  }
+  .vt-pulse-ring {
+    animation: vt-pulse-ring 2s ease-out infinite;
+  }
+  .vt-fill {
+    transform-origin: left;
+    animation: vt-fill 1s ease-out 0.2s both;
+  }
+  .vt-tilt {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .vt-tilt:hover {
+    transform: perspective(600px) rotateX(3deg) rotateY(-4deg) translateY(-2px);
+    box-shadow: 0 12px 32px -10px rgb(139 92 246 / 45%);
+  }
+  .vt-row-glow {
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  }
+  .vt-row-glow:hover {
+    transform: translateY(-1px);
+    background-color: rgb(20 184 166 / 6%);
+    box-shadow: 0 6px 20px -8px rgb(20 184 166 / 40%);
+  }
+  .vt-dropzone {
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  }
+  .vt-dropzone:hover,
+  .vt-dropzone:focus-within {
+    border-color: #14b8a6;
+    background-color: rgb(20 184 166 / 6%);
+    box-shadow: 0 0 24px -4px rgb(20 184 166 / 45%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .vt-blob-teal,
+  .vt-blob-violet,
+  .vt-float,
+  .vt-bounce,
+  .vt-pulse-ring {
+    animation: none !important;
+  }
+  .vt-fade-up,
+  .vt-fill {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+  .vt-lift:hover,
+  .vt-tilt:hover,
+  .vt-row-glow:hover {
+    transform: none;
+  }
+}
