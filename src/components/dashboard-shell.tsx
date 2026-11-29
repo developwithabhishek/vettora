@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { LayoutDashboard, LogOut } from "lucide-react";
+import { FileText, LayoutDashboard, LogOut } from "lucide-react";
 import { logout } from "@/app/actions/auth";
 import { requireRole } from "@/lib/auth";
 import { ROLE_LABELS, dashboardPath, type Role } from "@/lib/roles";
@@ -24,6 +24,15 @@ export function DashboardShell({ role }: { role: Role }) {
             <LayoutDashboard className="size-4" />
             Dashboard
           </Link>
+          {role === "candidate" ? (
+            <Link
+              href="/candidate/offers"
+              className="mt-1 flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+            >
+              <FileText className="size-4" />
+              Offers
+            </Link>
+          ) : null}
         </nav>
 
         <form action={logout} className="border-t border-sidebar-border p-3">
